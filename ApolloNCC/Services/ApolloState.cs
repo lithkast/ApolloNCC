@@ -222,12 +222,18 @@ public sealed partial class ApolloState : IDisposable
     /// <summary>Clock in or out through the web app, exactly as Hermes' slash commands do.</summary>
     /// <param name="action">clockin, clockout, pfclockin or pfclockout.</param>
     /// <param name="kind">For pfclockin: pf, shout or both.</param>
-    public void Clock(string action, string kind = "") => this.Act(async ct =>
+    /// <param name="who">Someone else's roster row: owners and co-owners clocking a staff member in or out.</param>
+    public void Clock(string action, string kind = "", HrRow? who = null) => this.Act(async ct =>
     {
         var s = this.session;
-        var result = await this.client.CallAsync("pluginClock", new JsonObject { ["action"] = action, ["kind"] = kind }, ct);
+        var data = new JsonObject { ["action"] = action, ["kind"] = kind };
+        if (who != null)
+            data["hrId"] = who.Id;
+        var result = await this.client.CallAsync("pluginClock", data, ct);
         var message = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("message", out var m) ? m.GetString() : null;
         await this.RefreshMe(s, true, ct);
+        if (who != null)
+            await this.RefreshRoster(s, this.Access?.IsOwner == true, ct);
         this.Notice = Plain(message ?? "Done.");
     });
 

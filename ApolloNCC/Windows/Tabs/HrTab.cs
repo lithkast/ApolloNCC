@@ -11,6 +11,7 @@ public sealed class HrTab(ApolloState state)
 {
     private bool pfPartyFinder;
     private bool pfShouts;
+    private readonly Confirm confirm = new();
 
     public void Draw(Access access)
     {
@@ -194,7 +195,9 @@ public sealed class HrTab(ApolloState state)
         }
 
         const ImGuiTableFlags flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp;
-        if (!ImGui.BeginTable("staff", 7, flags))
+        // owners and co-owners clock anyone in and out from here
+        var canClock = access.IsOwner;
+        if (!ImGui.BeginTable("staff", canClock ? 8 : 7, flags))
             return;
 
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.None, 2.2f);
@@ -204,6 +207,8 @@ public sealed class HrTab(ApolloState state)
         ImGui.TableSetupColumn("Hours", ImGuiTableColumnFlags.None, 1f);
         ImGui.TableSetupColumn("Shift pay", ImGuiTableColumnFlags.None, 1.4f);
         ImGui.TableSetupColumn("Promotion", ImGuiTableColumnFlags.None, 2f);
+        if (canClock)
+            ImGui.TableSetupColumn("Clock", ImGuiTableColumnFlags.None, 2.6f);
         ImGui.TableHeadersRow();
 
         foreach (var r in staff)
@@ -242,9 +247,83 @@ public sealed class HrTab(ApolloState state)
                 ImGui.TextUnformatted(Venue.Gil(s.PromoPay));
             else
                 ImGui.TextUnformatted("-");
+
+            if (canClock)
+            {
+                ImGui.TableNextColumn();
+                this.DrawClockButtons(r, s, now);
+            }
         }
 
         ImGui.EndTable();
+        if (canClock)
+            Theme.Muted("Clocking someone else in or out is listed for review, as when it's done with Hermes.");
+    }
+
+    /// <summary>An owner's clock buttons for one staff member: shift in or out, and party finders / shouts in or out.</summary>
+    private void DrawClockButtons(HrRow r, ShiftSummary s, DateTimeOffset now)
+    {
+        ImGui.PushID(r.Id);
+        ImGui.BeginDisabled(state.Busy);
+
+        if (Venue.OnClock(r, now))
+        {
+            if (this.confirm.Button($"out{r.Id}", "Clock out"))
+                state.Clock("clockout", who: r);
+        }
+        else if (!s.OnShiftTonight)
+        {
+            if (ImGui.SmallButton("Clock in"))
+                state.Clock("clockin", who: r);
+        }
+        else
+        {
+            // clocked out tonight already: changing that is done on the site's HR page
+            ImGui.BeginDisabled();
+            ImGui.SmallButton("Clocked out");
+            ImGui.EndDisabled();
+        }
+
+        ImGui.SameLine();
+        if (s.Promoting)
+        {
+            if (this.confirm.Button($"pfout{r.Id}", "PF out"))
+                state.Clock("pfclockout", who: r);
+        }
+        else
+        {
+            if (ImGui.SmallButton("PF in"))
+                ImGui.OpenPopup("pf");
+            if (ImGui.BeginPopup("pf"))
+            {
+                ImGui.TextColored(Theme.Gold, $"What is {r.Name} doing?");
+                var cfg = state.Config;
+                if (ImGui.Button($"Party finder ({Venue.Gil(cfg.PromoPf)}/hr)"))
+                {
+                    state.Clock("pfclockin", "pf", r);
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button($"Shouts ({Venue.Gil(cfg.PromoShout)}/hr)"))
+                {
+                    state.Clock("pfclockin", "shout", r);
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button("Both"))
+                {
+                    state.Clock("pfclockin", "both", r);
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+            }
+        }
+
+        ImGui.EndDisabled();
+        ImGui.PopID();
     }
 
     private static string ReviewText(ClockReview v)

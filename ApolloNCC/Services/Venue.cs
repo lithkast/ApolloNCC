@@ -297,14 +297,15 @@ public static class Venue
         return left > 0 ? left : null;
     }
 
-    /// <summary>The raffle's sums. The club takes its cut of ticket sales only, never of the starting pot.</summary>
+    /// <summary>The raffle's sums. The club's cut is of the whole pot, starting gil included.</summary>
     public static RaffleTotals Raffle(VenueConfig cfg, IEnumerable<RaffleEntry> entries, RaffleNight night)
     {
         var counted = entries.Where(e => e.Tickets > 0 && e.Patron.Length > 0).ToList();
         var tickets = counted.Sum(e => e.Tickets);
         var sales = tickets * cfg.RaffleTicketPrice;
-        var club = sales * cfg.RaffleClubCut;
-        return new RaffleTotals(tickets, counted.Count, night.Start, night.Start + sales, club, night.Start + sales - club, counted.Count(e => !e.Paid));
+        var total = night.Start + sales;
+        var club = total * cfg.RaffleClubCut;
+        return new RaffleTotals(tickets, counted.Count, night.Start, total, club, total - club, counted.Count(e => !e.Paid));
     }
 
     /// <summary>The announcement macro with tonight's pot and the ticket price filled in, as the site does.</summary>

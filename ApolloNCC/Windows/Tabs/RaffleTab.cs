@@ -31,7 +31,7 @@ public sealed class RaffleTab(ApolloState state, MacroRunner macros)
         Theme.Muted($"{Venue.Gil(cfg.RaffleTicketPrice)} a ticket.");
 
         Theme.Stat("Lottery total", Venue.Gil(totals.Total));
-        Theme.Stat($"Club cut ({cfg.RaffleClubCut:P0} of sales)", Venue.Gil(totals.ClubCut));
+        Theme.Stat($"Club cut ({cfg.RaffleClubCut:P0})", Venue.Gil(totals.ClubCut));
         Theme.Stat("Winner's cut", Venue.Gil(totals.WinnerCut), Theme.Gold);
         Theme.Stat("Tickets sold", $"{totals.Tickets:0} to {totals.People}");
         Theme.EndStats();
@@ -69,7 +69,7 @@ public sealed class RaffleTab(ApolloState state, MacroRunner macros)
             state.SetRaffleStart(this.startInput);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Gil already in the pot before any ticket is sold. The club's cut is taken from ticket sales only.");
+            ImGui.SetTooltip("Gil already in the pot before any ticket is sold. It counts towards the total that is split between the club and the winner.");
     }
 
     private void DrawFlow(RaffleNight night, RaffleTotals totals)
@@ -157,7 +157,12 @@ public sealed class RaffleTab(ApolloState state, MacroRunner macros)
             macros.Play([Alerts.RaffleYell(w)]);
         ImGui.EndDisabled();
         ImGui.SameLine();
-        Theme.Muted(w.Mentioned ? "Hermes pinged them in Discord." : "No Discord name matched, so Hermes announced them to @everyone.");
+        if (ImGui.SmallButton("Announce in Discord"))
+            state.AnnounceRaffleWinner();
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Has Hermes post the winner in Discord again, e.g. after fixing his channel or permissions.");
+        ImGui.SameLine();
+        Theme.Muted(w.Mentioned ? "Hermes pings them in Discord." : "No Discord name matched, so Hermes pings @everyone.");
     }
 
     private void DrawAdd(VenueConfig cfg)

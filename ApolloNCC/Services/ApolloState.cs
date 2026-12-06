@@ -457,11 +457,30 @@ public sealed partial class ApolloState : IDisposable
         var s = this.session;
         var result = await this.client.CallAsync("rafflePick", [], ct);
         await this.RefreshRaffle(s, ct);
-        var announced = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("announced", out var a) && a.ValueKind == JsonValueKind.True;
+        var (announced, why) = Announced(result, "announced", "announceWhy");
         this.Notice = this.Raffle.Winner is { } w
-            ? $"The winner is {w.Patron}: {Venue.Gil(w.Pot)}. {(announced ? "Hermes has announced it in Discord." : "Hermes could not announce it: type /rafflechannel in the Discord channel for winners.")}"
+            ? $"The winner is {w.Patron}: {Venue.Gil(w.Pot)}. {(announced ? "Hermes has announced it in Discord." : $"Hermes could not announce it. {why}")}"
             : "The winner is drawn.";
     });
+
+    /// <summary>Has Hermes post the drawn winner in Discord again, after the channel or his permissions are fixed.</summary>
+    public void AnnounceRaffleWinner() => this.Act(async ct =>
+    {
+        var result = await this.client.CallAsync("raffleAnnounce", [], ct);
+        var (ok, why) = Announced(result, "ok", "why");
+        if (!ok)
+            throw new ApolloException($"Hermes could not announce it. {why}");
+        this.Notice = "Hermes has announced the winner in Discord.";
+    });
+
+    private static (bool Ok, string Why) Announced(JsonElement result, string okKey, string whyKey)
+    {
+        if (result.ValueKind != JsonValueKind.Object)
+            return (false, "");
+        var ok = result.TryGetProperty(okKey, out var a) && a.ValueKind == JsonValueKind.True;
+        var why = result.TryGetProperty(whyKey, out var w) && w.ValueKind == JsonValueKind.String ? w.GetString() ?? "" : "";
+        return (ok, why.Length > 0 ? why : "Type /rafflechannel in the Discord channel for winners.");
+    }
 
     /// <summary>Empties the raffle for a new night: every entry, the closed mark and the winner. The starting pot stays.</summary>
     public void ClearRaffle() => this.Act(async ct =>

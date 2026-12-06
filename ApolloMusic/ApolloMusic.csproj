@@ -1,0 +1,43 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>1.0.0.0</Version>
+    <Authors>Eris Descordia</Authors>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>ApolloMusic</RootNamespace>
+    <AssemblyName>ApolloMusic</AssemblyName>
+
+    <!-- Only the 64-bit VLC is needed: the game is 64-bit. -->
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+  </PropertyGroup>
+
+  <!-- The plugin's logo in the plugin installer (Apollo's, as ApolloNCC has). -->
+  <ItemGroup>
+    <Content Include="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The web app's sign-in and database client and the Apollo look, shared with ApolloNCC. -->
+  <ItemGroup>
+    <Compile Include="..\ApolloNCC\Api\FirebaseClient.cs" Link="Shared\FirebaseClient.cs" />
+    <Compile Include="..\ApolloNCC\Api\Doc.cs" Link="Shared\Doc.cs" />
+    <Compile Include="..\ApolloNCC\Windows\Theme.cs" Link="Shared\Theme.cs" />
+  </ItemGroup>
+
+  <!-- VLC parts a Twitch player never uses (streaming out, recording, Lua scripts, visualisations, subtitles,
+       network discovery): leaving them out halves the download. -->
+  <ItemGroup>
+    <VlcWindowsX64ExcludeFiles Include="libvlc.lib;libvlccore.lib;hrtfs\%2A%2A;lua\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins\lua\%2A%2A;plugins\visualization\%2A%2A;plugins\stream_out\%2A%2A;plugins\mux\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins\access_output\%2A%2A;plugins\services_discovery\%2A%2A;plugins\spu\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins\meta_engine\%2A%2A;plugins\stream_extractor\%2A%2A;plugins\video_splitter\%2A%2A" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- VLC plays the stream (Twitch sends HLS: H.264 video and AAC audio). -->
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+
+    <!-- Direct3D 11, to put video frames on a texture the plugin window draws. Ships with Dalamud. -->
+    <Reference Include="TerraFX.Interop.Windows" Private="false" />
+  </ItemGroup>
+</Project>

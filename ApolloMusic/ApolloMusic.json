@@ -1,0 +1,8 @@
+{
+  "Author": "Eris Descordia",
+  "Name": "Apollo Music",
+  "Punchline": "Watch and listen to Apollo's DJ, and join the Twitch chat, without leaving the game.",
+  "Description": "Plays the Twitch stream of the DJ on at the Apollo Night Club and Casino in a window in game, with the stream's chat beside it. Anyone can watch and listen. Sign in to Twitch in Settings to chat. Owners and co-owners of Apollo sign in with their apolloncc.org login to choose the DJ.",
+  "ApplicableVersion": "any",
+  "Tags": ["music", "twitch", "dj", "apollo", "venue"]
+}

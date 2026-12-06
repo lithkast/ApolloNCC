@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApolloNCC", "ApolloNCC\Apol
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DanceLoop", "DanceLoop\DanceLoop.csproj", "{3D2A8C61-0E4B-4F7A-9B1C-5D7E2A9F4C10}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApolloStages", "ApolloStages\ApolloStages.csproj", "{8B4E2C7A-1F3D-4A6B-9C0E-7D5F3A1B2E40}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -21,5 +23,9 @@ Global
 		{3D2A8C61-0E4B-4F7A-9B1C-5D7E2A9F4C10}.Debug|x64.Build.0 = Debug|x64
 		{3D2A8C61-0E4B-4F7A-9B1C-5D7E2A9F4C10}.Release|x64.ActiveCfg = Release|x64
 		{3D2A8C61-0E4B-4F7A-9B1C-5D7E2A9F4C10}.Release|x64.Build.0 = Release|x64
+		{8B4E2C7A-1F3D-4A6B-9C0E-7D5F3A1B2E40}.Debug|x64.ActiveCfg = Debug|x64
+		{8B4E2C7A-1F3D-4A6B-9C0E-7D5F3A1B2E40}.Debug|x64.Build.0 = Debug|x64
+		{8B4E2C7A-1F3D-4A6B-9C0E-7D5F3A1B2E40}.Release|x64.ActiveCfg = Release|x64
+		{8B4E2C7A-1F3D-4A6B-9C0E-7D5F3A1B2E40}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal

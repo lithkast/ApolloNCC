@@ -1,0 +1,17 @@
+{
+  "stages": [
+    {
+      "id": "apollo-logo",
+      "name": "Apollo Logo Projection",
+      "file": "apollo-logo.json",
+      "location": {
+        "world": "Brynhildr",
+        "territory": 284,
+        "ward": 17,
+        "division": 1,
+        "house": 5,
+        "room": 0
+      }
+    }
+  ]
+}

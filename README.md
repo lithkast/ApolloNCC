@@ -72,6 +72,28 @@ dotnet build -c Release
 
 Every push builds on GitHub Actions (the `Build` workflow), as a check.
 
+## Apollo Stages
+
+**Apollo Stages** (`ApolloStages/`) is for patrons, not just staff. It shows the venue's
+[Stagehand](https://github.com/universalconquistador/Stagehand) decorations, like the logo
+projected on the downstairs wall, to anyone who has it and Stagehand installed, whenever they are
+inside the venue. No PlayerSync subscription is needed. It shows up in the plugin installer from the
+same repository link as ApolloNCC; `/apollostages` shows what's loaded and turns the stages off.
+
+The stages themselves are not in the plugin. It downloads them from `ApolloStages/stages/` on the
+default branch, so a new or changed stage reaches everyone without a release:
+
+1. In Stagehand, save the stage, then copy its `.json` from your Stages folder into
+   `ApolloStages/stages/` (a short name without spaces, e.g. `bar-sign.json`).
+2. Add a line for it to `ApolloStages/stages/stages.json`: an `id`, the stage's `name` (exactly as
+   in Stagehand), the `file`, and where it belongs. The venue is Brynhildr, Mist (territory 284),
+   ward 17, division 1, plot 5, room 0 (the main house).
+3. Commit to the default branch. Players get it the next time they enter the venue (GitHub can take
+   a few minutes to serve the new file).
+
+Anyone already showing a stage with the same name from their own Stagehand library doesn't get a
+second copy, so the owner's own editing copy never doubles up.
+
 ## Dance Loop
 
 This repository also holds **Dance Loop** (`DanceLoop/`), a small plugin of its own with nothing

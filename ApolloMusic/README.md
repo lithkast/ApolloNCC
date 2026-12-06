@@ -28,8 +28,8 @@ Two one-time steps before it fully works:
 ### 1. Let the web app's database hold the DJ (needed for everything)
 
 The DJ is one document, `night/music`, in the web app's Firestore: anyone can read it, owners and co-owners write
-it (only the administrator in maintenance mode). The rule for it is on the web app's `plugin-updates` branch,
-which is built on `plugin-updates` (ApolloNCC's other pending changes), so deploying it brings both.
+it (only the administrator in maintenance mode). The rule for it is on the web app's `plugin-updates` branch, along
+with the rules for ApolloNCC's newer features, so deploying it brings both.
 From a checkout of that branch:
 
 ```bash

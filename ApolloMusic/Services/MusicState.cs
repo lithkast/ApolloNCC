@@ -225,7 +225,7 @@ public sealed class MusicState : IDisposable
             var before = this.DjChannel;
             var channel = doc?.Str("channel") is { Length: > 0 } c ? c : null;
             this.DjChannel = channel;
-            this.DjSetBy = doc?.Str("by") ?? "";
+            this.DjSetBy = doc?.Str("by") is { } by && !by.Contains('@') ? by : "";
             this.DjSetAt = doc?.Num("at") is { } at ? DateTimeOffset.FromUnixTimeMilliseconds((long)at) : null;
             this.TwitchClientId = doc?.Str("twitchClientId") ?? "";
             this.DjError = null;
@@ -296,13 +296,30 @@ public sealed class MusicState : IDisposable
         }
     }
 
-    private void SaveMusicDoc(string channel, string clientId, string done) => this.Run(async ct =>
+    /// <summary>
+    /// Who listeners see put the DJ on: the character logged in, else the name on the Apollo login. Never the email:
+    /// night/music is public. Called on the game's thread, where the character can be read.
+    /// </summary>
+    private string SetterName()
+    {
+        if (Plugin.PlayerState.IsLoaded && Plugin.PlayerState.CharacterName is { Length: > 0 } character)
+            return character;
+        return this.ApolloName.Contains('@') ? "" : this.ApolloName;
+    }
+
+    private void SaveMusicDoc(string channel, string clientId, string done)
+    {
+        var by = this.SetterName();
+        this.Run(ct => this.WriteMusicDocAsync(channel, clientId, by, done, ct));
+    }
+
+    private async Task WriteMusicDocAsync(string channel, string clientId, string by, string done, CancellationToken ct)
     {
         var fields = new Dictionary<string, object?>
         {
             ["channel"] = channel,
             ["twitchClientId"] = clientId,
-            ["by"] = this.ApolloName,
+            ["by"] = by,
             ["at"] = (double)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         };
         try
@@ -318,7 +335,7 @@ public sealed class MusicState : IDisposable
 
         this.ApolloNotice = done;
         this.nextPoll = DateTimeOffset.MinValue;
-    });
+    }
 
     private async Task CheckTwitchAsync(CancellationToken ct)
     {

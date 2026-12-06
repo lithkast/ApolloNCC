@@ -28,26 +28,15 @@ Two one-time steps before it fully works:
 ### 1. Let the web app's database hold the DJ (needed for everything)
 
 The DJ is one document, `night/music`, in the web app's Firestore: anyone can read it, owners and co-owners write
-it. In `firestore.rules` of `lithkast/Apollo-web-app`, inside `match /night/{docId}`:
+it (only the administrator in maintenance mode). The rule for it is on the web app's `plugin-updates` branch,
+which is built on `plugin-updates` (ApolloNCC's other pending changes), so deploying it brings both.
+From a checkout of that branch:
 
-- add `|| docId == 'music'` to the `allow read` conditions, and
-- add this to the `allow write` conditions:
-
-```
-                   // Apollo Music: the DJ's Twitch channel and the Twitch app chat signs in through
-                   || (docId == 'music' && (isOwner() || (!maintenance() && ownerRole()))
-                       && request.resource.data.keys().hasOnly(['channel', 'twitchClientId', 'by', 'at'])
-                       && request.resource.data.channel is string
-                       && request.resource.data.channel.size() <= 25
-                       && request.resource.data.get('twitchClientId', '') is string
-                       && request.resource.data.get('twitchClientId', '').size() <= 64
-                       && request.resource.data.get('by', '') is string
-                       && request.resource.data.get('by', '').size() <= 80
-                       && (request.resource.data.get('at', null) == null || request.resource.data.at is number))
+```bash
+firebase deploy --only firestore:rules
 ```
 
-Then deploy the rules (`firebase deploy --only firestore:rules`). Until then the plugin says
-"The Apollo web app doesn't have Apollo Music's update yet".
+Until then the plugin says "The Apollo web app doesn't have Apollo Music's update yet".
 
 ### 2. Register a Twitch app for chat sign-in (needed for typing in chat only)
 

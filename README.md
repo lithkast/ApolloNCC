@@ -53,6 +53,9 @@ app deployed:
 - the raffle's starting pot, close / reopen and Raffle Pick (`night/raffle`, a `rafflePick`
   function, and Hermes' `/raffle...` commands)
 
+Apollo Music needs the web app's `plugin-updates` branch (the `night/music` rule), which is built on top of
+that branch, so deploying it covers both.
+
 Until then the plugin says so where it matters instead of failing silently.
 
 ## Alts

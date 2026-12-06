@@ -116,6 +116,23 @@ public sealed class FirebaseClient : IDisposable
         return Doc.FromRest(doc.RootElement);
     }
 
+    /// <summary>
+    /// Reads a document the database lets anyone read, signed in or not (Apollo Music's listeners need no login).
+    /// Signed in, it reads as that login, like <see cref="GetAsync"/>.
+    /// </summary>
+    public async Task<Doc?> GetPublicAsync(string path, CancellationToken ct)
+    {
+        if (this.Session != null)
+            return await this.GetAsync(path, ct).ConfigureAwait(false);
+
+        using var response = await this.SendAsync(() => new HttpRequestMessage(HttpMethod.Get, $"{this.documentsUrl}/{path}?key={ApiKey}"), ct).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+        using var doc = await ReadAsync(response, ct).ConfigureAwait(false);
+        EnsureOk(response, doc);
+        return Doc.FromRest(doc.RootElement);
+    }
+
     /// <summary>Every document in a collection (the venue's are all small), or the first few in an order.</summary>
     public async Task<List<Doc>> ListAsync(string collection, CancellationToken ct, string? orderBy = null, int? limit = null)
     {

@@ -3,7 +3,8 @@ name: Release
 # Publishes the plugins to the plugin repository added in Dalamud. Every release carries every plugin; Dalamud
 # offers an update for a plugin only when its version is higher than the one installed.
 #
-# To release: raise <Version> in the plugin's .csproj (ApolloNCC/ApolloNCC.csproj, DanceLoop/DanceLoop.csproj),
+# To release: raise <Version> in the plugin's .csproj (ApolloNCC/ApolloNCC.csproj, DanceLoop/DanceLoop.csproj,
+# ApolloMusic/ApolloMusic.csproj),
 # push, then Actions > Release > Run workflow.
 #
 # The repository link added in Dalamud never changes:
@@ -18,6 +19,10 @@ on:
         type: string
       dance_notes:
         description: "What changed in Dance Loop (leave empty if nothing)"
+        required: false
+        type: string
+      music_notes:
+        description: "What changed in Apollo Music (leave empty if nothing)"
         required: false
         type: string
 
@@ -46,7 +51,7 @@ jobs:
       # in there (pointing at this release's tag) before building. Only plugins with images/icon.png get one.
       - name: Put the icon and repository addresses in each plugin's manifest
         run: |
-          for p in ApolloNCC DanceLoop; do
+          for p in ApolloNCC DanceLoop ApolloMusic; do
             extra='{RepoUrl: $repo}'
             if [ -f "$p/images/icon.png" ]; then extra='{RepoUrl: $repo, IconUrl: $icon}'; fi
             jq --arg icon "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$TAG/$p/images/icon.png" \
@@ -61,30 +66,38 @@ jobs:
         env:
           APOLLO_NOTES: ${{ inputs.apollo_notes }}
           DANCE_NOTES: ${{ inputs.dance_notes }}
+          MUSIC_NOTES: ${{ inputs.music_notes }}
         run: |
           mkdir out
           # ApolloNCC keeps the asset name it has always had, latest.zip
           cp ApolloNCC/bin/x64/Release/ApolloNCC/latest.zip out/latest.zip
           (cd ApolloNCC && zip -q ../out/latest.zip images/icon.png)
           cp DanceLoop/bin/x64/Release/DanceLoop/latest.zip out/DanceLoop.zip
+          cp ApolloMusic/bin/x64/Release/ApolloMusic/latest.zip out/ApolloMusic.zip
+          (cd ApolloMusic && zip -q ../out/ApolloMusic.zip images/icon.png)
           cp ApolloNCC/images/icon.png out/icon.png
           .github/make-repo-json.sh ApolloNCC/bin/x64/Release/ApolloNCC/ApolloNCC.json "$GITHUB_REPOSITORY" "$TAG" latest.zip "$APOLLO_NOTES" > out/apollo.json
           .github/make-repo-json.sh DanceLoop/bin/x64/Release/DanceLoop/DanceLoop.json "$GITHUB_REPOSITORY" "$TAG" DanceLoop.zip "$DANCE_NOTES" > out/dance.json
-          jq -s '.' out/apollo.json out/dance.json > out/repo.json
-          rm out/apollo.json out/dance.json
+          .github/make-repo-json.sh ApolloMusic/bin/x64/Release/ApolloMusic/ApolloMusic.json "$GITHUB_REPOSITORY" "$TAG" ApolloMusic.zip "$MUSIC_NOTES" > out/music.json
+          jq -s '.' out/apollo.json out/dance.json out/music.json > out/repo.json
+          rm out/apollo.json out/dance.json out/music.json
           cat out/repo.json
           unzip -l out/latest.zip
           unzip -l out/DanceLoop.zip
+          unzip -l out/ApolloMusic.zip | tail -1
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           APOLLO_NOTES: ${{ inputs.apollo_notes }}
           DANCE_NOTES: ${{ inputs.dance_notes }}
+          MUSIC_NOTES: ${{ inputs.music_notes }}
         run: |
           apollo=$(jq -r '.[0].AssemblyVersion' out/repo.json)
           dance=$(jq -r '.[1].AssemblyVersion' out/repo.json)
+          music=$(jq -r '.[2].AssemblyVersion' out/repo.json)
           notes="ApolloNCC $apollo${APOLLO_NOTES:+: $APOLLO_NOTES}
-          Dance Loop $dance${DANCE_NOTES:+: $DANCE_NOTES}"
-          gh release create "$TAG" out/latest.zip out/DanceLoop.zip out/repo.json out/icon.png \
-            --target "$GITHUB_SHA" --title "Release $TAG (ApolloNCC $apollo, Dance Loop $dance)" --notes "$notes" --latest
+          Dance Loop $dance${DANCE_NOTES:+: $DANCE_NOTES}
+          Apollo Music $music${MUSIC_NOTES:+: $MUSIC_NOTES}"
+          gh release create "$TAG" out/latest.zip out/DanceLoop.zip out/ApolloMusic.zip out/repo.json out/icon.png \
+            --target "$GITHUB_SHA" --title "Release $TAG (ApolloNCC $apollo, Dance Loop $dance, Apollo Music $music)" --notes "$notes" --latest

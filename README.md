@@ -79,10 +79,19 @@ to do with the venue: `/danceloop` keeps doing the default `/dance` until you mo
 emote, or type `/danceloop` again. It shows up in the plugin installer from the same repository
 link as ApolloNCC.
 
+## Apollo Music
+
+This repository also holds **Apollo Music** (`ApolloMusic/`), a plugin for anyone, staff or not: `/apollomusic`
+plays the Twitch stream of the DJ on at Apollo (picture and sound, or sound only) with the stream's Twitch chat
+beside it. Watching and listening need no sign-in; typing in chat needs the listener's own Twitch sign-in. Owners and
+co-owners sign in with their apolloncc.org login in its Settings to choose the DJ. It installs from the same
+repository link. It needs one rule added to the web app and a Twitch app registered once: see
+[ApolloMusic/README.md](ApolloMusic/README.md).
+
 ## Releasing an update
 
-Raise `<Version>` in the plugin's `.csproj` (`ApolloNCC/ApolloNCC.csproj` or
-`DanceLoop/DanceLoop.csproj`) and push. Then on GitHub: Actions > **Release** > Run workflow,
+Raise `<Version>` in the plugin's `.csproj` (`ApolloNCC/ApolloNCC.csproj`, `DanceLoop/DanceLoop.csproj` or
+`ApolloMusic/ApolloMusic.csproj`) and push. Then on GitHub: Actions > **Release** > Run workflow,
 with a line about what changed. Every release carries both plugins; Dalamud offers an update
 for a plugin only when its version went up.
 

@@ -43,3 +43,11 @@ jobs:
             DanceLoop/bin/x64/Release/DanceLoop.json
             DanceLoop/bin/x64/Release/DanceLoop.deps.json
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ApolloMusic
+          path: |
+            ApolloMusic/bin/x64/Release/
+            !ApolloMusic/bin/x64/Release/ApolloMusic/
+          if-no-files-found: error

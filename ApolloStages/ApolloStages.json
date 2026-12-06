@@ -1,0 +1,8 @@
+{
+  "Author": "Eris Descordia",
+  "Name": "Apollo Stages",
+  "Punchline": "See the Apollo Night Club & Casino's signs and decorations.",
+  "Description": "Shows the Apollo Night Club & Casino's Stagehand decorations, like the logo on the downstairs wall, when you're inside the venue. Needs the Stagehand plugin installed. Type /apollostages to see what's loaded.",
+  "ApplicableVersion": "any",
+  "Tags": ["venue", "apollo", "stagehand", "decoration"]
+}

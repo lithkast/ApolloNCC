@@ -12,6 +12,19 @@
         "house": 5,
         "room": 0
       }
+    },
+    {
+      "id": "dance-casino",
+      "name": "Dance Floor and Casino Sign",
+      "file": "dance-casino.json",
+      "location": {
+        "world": "Brynhildr",
+        "territory": 284,
+        "ward": 17,
+        "division": 1,
+        "house": 5,
+        "room": 0
+      }
     }
   ]
 }

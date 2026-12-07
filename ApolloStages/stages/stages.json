@@ -25,6 +25,19 @@
         "house": 5,
         "room": 0
       }
+    },
+    {
+      "id": "fortune-teller",
+      "name": "Fortune Teller Sign",
+      "file": "fortune-teller.json",
+      "location": {
+        "world": "Brynhildr",
+        "territory": 284,
+        "ward": 17,
+        "division": 1,
+        "house": 5,
+        "room": 0
+      }
     }
   ]
 }

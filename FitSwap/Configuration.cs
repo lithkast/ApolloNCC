@@ -17,6 +17,19 @@ public enum OutfitKind
     GlamourPlate,
 }
 
+/// <summary>When the outfit's name shows on its button.</summary>
+public enum LabelMode
+{
+    /// <summary>Only while the mouse is over the button, in full.</summary>
+    OnHover,
+
+    /// <summary>Always, shortened to one line; in full while the mouse is over it.</summary>
+    Always,
+
+    /// <summary>Never; the picture alone.</summary>
+    Never,
+}
+
 /// <summary>One of the six buttons.</summary>
 [Serializable]
 public sealed class OutfitSlot
@@ -61,7 +74,7 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>The width of one button, in pixels at 100% scale.</summary>
     public float KeySize { get; set; } = 72f;
 
-    public bool ShowLabels { get; set; } = true;
+    public LabelMode Labels { get; set; } = LabelMode.OnHover;
 
     /// <summary>Stops the deck from being dragged around by accident.</summary>
     public bool Locked { get; set; }

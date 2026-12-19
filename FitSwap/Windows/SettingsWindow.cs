@@ -12,6 +12,7 @@ namespace FitSwap.Windows;
 public sealed class SettingsWindow : Window
 {
     private static readonly string[] Kinds = ["Nothing", "Glamourer design", "Glamour Dresser plate"];
+    private static readonly string[] LabelModes = ["When the mouse is over it", "Always", "Never"];
 
     private readonly Configuration config;
     private readonly GlamourerLink glamourer;
@@ -80,7 +81,7 @@ public sealed class SettingsWindow : Window
             var hovered = ImGui.IsItemHovered();
             if (hovered && this.config.Slots[i].Kind != OutfitKind.Empty)
                 ImGui.SetTooltip(this.config.Slots[i].DisplayName);
-            Deck.DrawKey(draw, at, at + new Vector2(key), this.config.Slots[i], i + 1, false, hovered, false,
+            Deck.DrawKey(draw, at, at + new Vector2(key), this.config.Slots[i], i + 1, LabelMode.Never, hovered, false,
                 this.selected == i);
         }
 
@@ -259,10 +260,11 @@ public sealed class SettingsWindow : Window
             changed = true;
         }
 
-        var labels = this.config.ShowLabels;
-        if (ImGui.Checkbox("Show names on the buttons", ref labels))
+        var labels = (int)this.config.Labels;
+        ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+        if (ImGui.Combo("Show names", ref labels, LabelModes, LabelModes.Length))
         {
-            this.config.ShowLabels = labels;
+            this.config.Labels = (LabelMode)labels;
             changed = true;
         }
 

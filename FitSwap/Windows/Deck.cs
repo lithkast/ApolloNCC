@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 
@@ -30,11 +31,18 @@ public static class Deck
 
     /// <summary>Draws one key filling <paramref name="min"/> to <paramref name="max"/>.</summary>
     public static void DrawKey(
-        ImDrawListPtr draw, Vector2 min, Vector2 max, OutfitSlot slot, int number, bool showLabel,
+        ImDrawListPtr draw, Vector2 min, Vector2 max, OutfitSlot slot, int number, LabelMode labels,
         bool hovered, bool pressed, bool active)
     {
         var size = max.X - min.X;
         var rounding = size * 0.16f;
+        var labelled = slot.Kind != OutfitKind.Empty && labels switch
+        {
+            LabelMode.Always => true,
+            LabelMode.OnHover => hovered,
+            _ => false,
+        };
+        var full = labels != LabelMode.Never && hovered;
 
         // A pressed key sinks a little into the deck.
         if (pressed)
@@ -72,32 +80,63 @@ public static class Deck
             var font = ImGui.GetFont();
             var fontSize = size * 0.42f;
             var hintSize = ImGui.CalcTextSize(hint) * (fontSize / ImGui.GetFontSize());
-            draw.AddText(font, fontSize, (min + max) / 2 - hintSize / 2 - new Vector2(0, showLabel ? size * 0.08f : 0), Hint, hint);
+            draw.AddText(font, fontSize, (min + max) / 2 - hintSize / 2 - new Vector2(0, labels == LabelMode.Always ? size * 0.08f : 0), Hint, hint);
         }
 
-        if (showLabel && slot.Kind != OutfitKind.Empty)
-            DrawLabel(draw, min, max, rounding, slot.DisplayName);
+        if (labelled)
+            DrawLabel(draw, min, max, rounding, slot.DisplayName, full ? 3 : 1);
 
         // the glossy top edge every key has
         draw.AddLine(min + new Vector2(rounding, 1), new Vector2(max.X - rounding, min.Y + 1), Rgba(0xFF, 0xFF, 0xFF, 0x18));
         draw.AddRect(min, max, active ? Glow : hovered ? KeyHover : KeyEdge, rounding, ImDrawFlags.None, active ? 2f : 1f);
     }
 
-    private static void DrawLabel(ImDrawListPtr draw, Vector2 min, Vector2 max, float rounding, string text)
+    /// <summary>The name in a dark band along the bottom of the key, wrapped onto up to <paramref name="maxLines"/> lines.</summary>
+    private static void DrawLabel(ImDrawListPtr draw, Vector2 min, Vector2 max, float rounding, string text, int maxLines)
     {
         var size = max.X - min.X;
         var pad = size * 0.06f;
         var line = ImGui.GetTextLineHeight();
-        var bandTop = max.Y - line - pad * 1.6f;
+        var lines = Wrap(text, size - pad * 2, maxLines);
+        var bandTop = MathF.Max(min.Y + pad, max.Y - line * lines.Count - pad * 1.6f);
         draw.AddRectFilledMultiColor(new Vector2(min.X, bandTop - line * 0.6f), new Vector2(max.X, bandTop),
-            0, 0, Rgba(0, 0, 0, 0xA0), Rgba(0, 0, 0, 0xA0));
-        draw.AddRectFilled(new Vector2(min.X, bandTop), max, Rgba(0, 0, 0, 0xA0), rounding, ImDrawFlags.RoundCornersBottom);
+            0, 0, Rgba(0, 0, 0, 0xB0), Rgba(0, 0, 0, 0xB0));
+        draw.AddRectFilled(new Vector2(min.X, bandTop), max, Rgba(0, 0, 0, 0xB0), rounding, ImDrawFlags.RoundCornersBottom);
 
-        var fitted = Fit(text, size - pad * 2);
-        var width = ImGui.CalcTextSize(fitted).X;
-        var at = new Vector2(min.X + (size - width) / 2, bandTop + pad * 0.6f);
-        draw.AddText(at + new Vector2(1, 1), Rgba(0, 0, 0, 0xC0), fitted);
-        draw.AddText(at, Label, fitted);
+        var y = bandTop + pad * 0.6f;
+        foreach (var part in lines)
+        {
+            var width = ImGui.CalcTextSize(part).X;
+            var at = new Vector2(min.X + (size - width) / 2, y);
+            draw.AddText(at + new Vector2(1, 1), Rgba(0, 0, 0, 0xC0), part);
+            draw.AddText(at, Label, part);
+            y += line;
+        }
+    }
+
+    /// <summary>Breaks text into lines that fit the width, at spaces where it can; the last line is shortened if it must be.</summary>
+    private static List<string> Wrap(string text, float width, int maxLines)
+    {
+        var lines = new List<string>();
+        var rest = text.Trim();
+        while (rest.Length > 0 && lines.Count < maxLines - 1)
+        {
+            if (ImGui.CalcTextSize(rest).X <= width)
+                break;
+
+            // the longest start of what's left that fits, cut at a space if there is one
+            var fit = 1;
+            while (fit < rest.Length && ImGui.CalcTextSize(rest[..(fit + 1)]).X <= width)
+                fit++;
+            var space = rest.LastIndexOf(' ', fit < rest.Length ? fit : rest.Length - 1);
+            var cut = space > 0 ? space : fit;
+            lines.Add(rest[..cut].TrimEnd());
+            rest = rest[cut..].TrimStart();
+        }
+
+        if (rest.Length > 0)
+            lines.Add(Fit(rest, width));
+        return lines;
     }
 
     /// <summary>Shortens text with an ellipsis until it fits the width.</summary>

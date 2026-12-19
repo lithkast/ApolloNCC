@@ -88,10 +88,10 @@ public sealed class DeckWindow : Window
                 this.wardrobe.Wear(i);
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                 this.settings.Open(i);
-            if (hovered)
+            if (hovered && this.config.Slots[i].Kind == OutfitKind.Empty)
                 this.Tooltip(i);
 
-            Deck.DrawKey(draw, at, at + new Vector2(key), this.config.Slots[i], i + 1, this.config.ShowLabels,
+            Deck.DrawKey(draw, at, at + new Vector2(key), this.config.Slots[i], i + 1, this.config.Labels,
                 hovered, held, this.config.Active == i);
         }
 

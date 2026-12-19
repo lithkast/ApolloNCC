@@ -51,3 +51,11 @@ jobs:
             ApolloMusic/bin/x64/Release/
             !ApolloMusic/bin/x64/Release/ApolloMusic/
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitSwap
+          path: |
+            FitSwap/bin/x64/Release/
+            !FitSwap/bin/x64/Release/FitSwap/
+          if-no-files-found: error

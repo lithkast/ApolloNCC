@@ -1,0 +1,8 @@
+{
+  "Author": "Eris Descordia",
+  "Name": "Fit Swap",
+  "Punchline": "A little Stream Deck for your outfits.",
+  "Description": "Six buttons that sit on the side of your screen, each one an outfit: a saved Glamourer design or one of your Glamour Dresser plates. Give every button your own picture so you can tell them apart, then press one to change into it. /fitswap opens it, /fitswap settings sets up the buttons, and /fitswap 1 to /fitswap 6 swap from a macro.",
+  "ApplicableVersion": "any",
+  "Tags": ["glamour", "outfit", "glamourer", "glamour plate"]
+}

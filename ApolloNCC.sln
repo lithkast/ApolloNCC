@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DanceLoop", "DanceLoop\Danc
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApolloMusic", "ApolloMusic\ApolloMusic.csproj", "{9B4E2F17-5C3A-4E8D-A6B1-2F7C9D0E5A21}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FitSwap", "FitSwap\FitSwap.csproj", "{8B4E2F17-5C3A-4D9E-A6B1-2F7C9E0D4A52}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -27,5 +29,9 @@ Global
 		{9B4E2F17-5C3A-4E8D-A6B1-2F7C9D0E5A21}.Debug|x64.Build.0 = Debug|x64
 		{9B4E2F17-5C3A-4E8D-A6B1-2F7C9D0E5A21}.Release|x64.ActiveCfg = Release|x64
 		{9B4E2F17-5C3A-4E8D-A6B1-2F7C9D0E5A21}.Release|x64.Build.0 = Release|x64
+		{8B4E2F17-5C3A-4D9E-A6B1-2F7C9E0D4A52}.Debug|x64.ActiveCfg = Debug|x64
+		{8B4E2F17-5C3A-4D9E-A6B1-2F7C9E0D4A52}.Debug|x64.Build.0 = Debug|x64
+		{8B4E2F17-5C3A-4D9E-A6B1-2F7C9E0D4A52}.Release|x64.ActiveCfg = Release|x64
+		{8B4E2F17-5C3A-4D9E-A6B1-2F7C9E0D4A52}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal

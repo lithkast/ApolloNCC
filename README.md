@@ -90,11 +90,28 @@ co-owners sign in with their apolloncc.org login in its Settings to choose the D
 repository link. It needs one rule added to the web app and a Twitch app registered once: see
 [ApolloMusic/README.md](ApolloMusic/README.md).
 
+## Fit Swap
+
+**Fit Swap** (`FitSwap/`) is another small plugin of its own: a Stream Deck style panel of six outfit
+buttons that you keep at the side of the screen. Each button is either a saved **Glamourer design** or
+one of your **Glamour Dresser plates**, with a picture you choose so you can tell them apart. Press a
+button to change into that outfit; the last one you pressed lights up.
+
+- `/fitswap` shows or hides the deck (it stays where you drag it; it can be locked in place).
+- `/fitswap settings`, the cog on the deck, or right-clicking a key sets up the buttons: what each one
+  wears, its name, and its picture (PNG, JPG, WebP and others; it is copied into the plugin's own folder,
+  so the original can be moved or deleted).
+- `/fitswap 1` to `/fitswap 6` change outfit from a macro.
+
+Glamourer designs need Glamourer installed. Plates use the game's own `/glamourplate`, so they work
+where the game allows plates (cities, inns and other sanctuaries); by default Glamourer's gear changes
+are undone first so the plate isn't hidden under a design.
+
 ## Releasing an update
 
-Raise `<Version>` in the plugin's `.csproj` (`ApolloNCC/ApolloNCC.csproj`, `DanceLoop/DanceLoop.csproj` or
-`ApolloMusic/ApolloMusic.csproj`) and push. Then on GitHub: Actions > **Release** > Run workflow,
-with a line about what changed. Every release carries both plugins; Dalamud offers an update
+Raise `<Version>` in the plugin's `.csproj` (`ApolloNCC/ApolloNCC.csproj`, `DanceLoop/DanceLoop.csproj`,
+`ApolloMusic/ApolloMusic.csproj` or `FitSwap/FitSwap.csproj`) and push. Then on GitHub: Actions > **Release** > Run workflow,
+with a line about what changed. Every release carries every plugin; Dalamud offers an update
 for a plugin only when its version went up.
 
 ## Layout

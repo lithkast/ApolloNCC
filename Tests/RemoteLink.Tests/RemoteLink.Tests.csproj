@@ -9,6 +9,7 @@
     <Compile Include="..\..\ApolloNCC\Api\FirebaseClient.cs" Link="Api\FirebaseClient.cs" />
     <Compile Include="..\..\ApolloNCC\Api\Doc.cs" Link="Api\Doc.cs" />
     <Compile Include="..\..\ApolloNCC\Remote\RemoteLink.cs" Link="Remote\RemoteLink.cs" />
+    <Compile Include="..\..\ApolloNCC\Services\PayTrade.cs" Link="Services\PayTrade.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />

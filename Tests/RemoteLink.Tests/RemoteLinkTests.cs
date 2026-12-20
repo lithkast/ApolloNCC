@@ -21,7 +21,11 @@ public sealed class FakeGame : IRemoteHost
         RemoteLink.FromJson($$"""{"dj":"djtest","status":"Playing","on":true,"volume":{{this.Volume}},"muted":false,"quality":"Medium"}"""),
         RemoteLink.FromJson($$"""{"active":1,"slots":[{"name":"Work","kind":"GlamourPlate","art":"{{this.Art}}"}]}""")));
 
-    public Task<string> DoAsync(string target, string action, string value) => Task.FromResult(this.Do(target, action, value));
+    public Task<RemoteReply> DoAsync(string target, string action, string value)
+    {
+        var said = this.Do(target, action, value);
+        return Task.FromResult(new RemoteReply(target == "wages" || said.Length == 0, said));
+    }
 
     private string Do(string target, string action, string value)
     {
@@ -31,6 +35,8 @@ public sealed class FakeGame : IRemoteHost
             this.Ran.Add($"{target}.{action}={value}");
         if (action == "volume")
             this.Volume = int.Parse(value);
+        if (target == "wages")
+            return "Asked Test Alt to trade.";
         return action == "wear" && value == "6" ? "Button 6 has no outfit yet." : "";
     }
 
@@ -134,6 +140,22 @@ public sealed class RemoteLinkTests
         var state = await Until(api, $"remoteState/{uid}", d => d.Map("results").Count == 2);
         Assert.Empty(game.Ran);
         Assert.All(state.Map("results").Values, r => Assert.Equal(false, ((Dictionary<string, object?>)r!)["ok"]));
+    }
+
+    [Fact]
+    public async Task PaysAndPassesOnWhatTheGameSaid()
+    {
+        var (api, uid) = await Login();
+        var game = new FakeGame();
+        using var link = new RemoteLink(() => api, game, Fast);
+        await Press(uid, 0, Cmd("p", "wages", "pay", "row1"), Cmd("q", "wages", "send", "row1 999999"));
+        link.Start();
+        var state = await Until(api, $"remoteState/{uid}", d => d.Map("results").Count == 2);
+        Assert.Equal(["wages.pay=row1"], game.Ran);
+        var paid = (Dictionary<string, object?>)state.Map("results")["p"]!;
+        Assert.Equal(true, paid["ok"]);
+        Assert.Equal("Asked Test Alt to trade.", paid["message"]);
+        Assert.Equal(false, ((Dictionary<string, object?>)state.Map("results")["q"]!)["ok"]);
     }
 
     [Fact]

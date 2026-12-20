@@ -201,6 +201,9 @@ public sealed class Alerts
         Print($"BANNED PATRON {who} ({where}).{(reason.Length > 0 ? $" Reason: {reason}" : "")}", Red);
     }
 
+    /// <summary>A line in the player's own chat log that nobody else sees.</summary>
+    public static void Say(string text, bool problem) => Print(text, problem ? Red : Gold);
+
     private static void Print(string text, ushort colour) =>
         Plugin.ChatGui.Print(new SeStringBuilder()
             .AddUiForeground("[Apollo] ", Gold)

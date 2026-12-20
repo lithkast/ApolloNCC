@@ -107,10 +107,19 @@ public sealed partial class ApolloState : IDisposable
         this.client.Dispose();
     }
 
-    public ShiftSummary? MySummary(DateTimeOffset now) =>
-        this.MyRow is { } row
-            ? Venue.WithExtras(Venue.Summarise(this.Config, row, this.CollabNight, now), this.Config, row.Name, this.Bookings, this.Receptionist, this.Buyouts, this.Casino)
-            : null;
+    public ShiftSummary? MySummary(DateTimeOffset now) => this.MyRow is { } row ? this.SummaryFor(row, now) : null;
+
+    /// <summary>Everything someone has earned tonight: shift, promotion, bookings and shares.</summary>
+    public ShiftSummary SummaryFor(HrRow row, DateTimeOffset now) =>
+        Venue.WithExtras(Venue.Summarise(this.Config, row, this.CollabNight, now), this.Config, row.Name, this.Bookings, this.Receptionist, this.Buyouts, this.Casino);
+
+    /// <summary>Fetches everything pay is worked out from, so gil is never traded on old figures.</summary>
+    public async Task RefreshPayAsync()
+    {
+        var s = this.session;
+        await this.RefreshMe(s, true, this.cts.Token);
+        await this.RefreshRoster(s, false, this.cts.Token);
+    }
 
     /// <summary>Called every frame. Starts a background refresh of whatever is due.</summary>
     /// <param name="view">The open tab, or null when the window is closed.</param>

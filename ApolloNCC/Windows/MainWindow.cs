@@ -21,11 +21,11 @@ public sealed class MainWindow : Window
 
     private bool jumpToSettings;
 
-    public MainWindow(Configuration config, ApolloState state, Alerts alerts, MacroRunner macros, Greeter greeter, RemoteLink remote)
+    public MainWindow(Configuration config, ApolloState state, Alerts alerts, MacroRunner macros, Greeter greeter, RemoteLink remote, Wages wages)
         : base("Apollo Night Club & Casino###ApolloNCC")
     {
         this.state = state;
-        this.hr = new HrTab(state);
+        this.hr = new HrTab(state, wages);
         this.reception = new ReceptionTab(state);
         this.security = new SecurityTab(state, alerts);
         this.settings = new SettingsTab(config, state, greeter, remote);

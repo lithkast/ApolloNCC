@@ -4,10 +4,11 @@ using System.Numerics;
 using ApolloNCC.Api;
 using ApolloNCC.Services;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 
 namespace ApolloNCC.Windows.Tabs;
 
-public sealed class HrTab(ApolloState state)
+public sealed class HrTab(ApolloState state, Wages wages)
 {
     private bool pfPartyFinder;
     private bool pfShouts;
@@ -197,7 +198,7 @@ public sealed class HrTab(ApolloState state)
         const ImGuiTableFlags flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp;
         // owners and co-owners clock anyone in and out from here
         var canClock = access.IsOwner;
-        if (!ImGui.BeginTable("staff", canClock ? 8 : 7, flags))
+        if (!ImGui.BeginTable("staff", canClock ? 9 : 7, flags))
             return;
 
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.None, 2.2f);
@@ -208,7 +209,11 @@ public sealed class HrTab(ApolloState state)
         ImGui.TableSetupColumn("Shift pay", ImGuiTableColumnFlags.None, 1.4f);
         ImGui.TableSetupColumn("Promotion", ImGuiTableColumnFlags.None, 2f);
         if (canClock)
+        {
             ImGui.TableSetupColumn("Clock", ImGuiTableColumnFlags.None, 2.6f);
+            ImGui.TableSetupColumn("Pay", ImGuiTableColumnFlags.None, 1.8f);
+        }
+
         ImGui.TableHeadersRow();
 
         foreach (var r in staff)
@@ -252,10 +257,14 @@ public sealed class HrTab(ApolloState state)
             {
                 ImGui.TableNextColumn();
                 this.DrawClockButtons(r, s, now);
+                ImGui.TableNextColumn();
+                this.DrawPayButton(r, now);
             }
         }
 
         ImGui.EndTable();
+        if (wages.Status.Length > 0)
+            Theme.Wrapped(wages.Failed ? Theme.Warn : Theme.Gold, wages.Status);
         if (canClock)
             Theme.Muted("Clocking someone else in or out is listed for review, as when it's done with Hermes.");
     }
@@ -324,6 +333,38 @@ public sealed class HrTab(ApolloState state)
 
         ImGui.EndDisabled();
         ImGui.PopID();
+    }
+
+    /// <summary>Trades whoever is targeted the gil this person is still owed tonight.</summary>
+    private void DrawPayButton(HrRow r, DateTimeOffset now)
+    {
+        if (!wages.CanPay(r) || wages.Owed(r, now) is not { } owed)
+        {
+            Theme.Muted("-");
+            return;
+        }
+
+        var already = wages.PaidTonight(r, now);
+        if (r.Paid || owed < 1)
+        {
+            if (r.Paid || already > 0)
+                ImGui.TextColored(Theme.Good, "Paid");
+            else
+                Theme.Muted("-");
+            return;
+        }
+
+        var target = Plugin.TargetManager.Target is IPlayerCharacter p && p.EntityId != Plugin.ObjectTable.LocalPlayer?.EntityId ? p.Name.TextValue : null;
+        ImGui.BeginDisabled(wages.Busy || state.Busy || target == null);
+        if (ImGui.SmallButton($"Pay {Venue.Gil(owed)}##pay{r.Id}"))
+            wages.Press(r);
+        ImGui.EndDisabled();
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            ImGui.SetTooltip((target == null ? $"Target {r.Name} in the game first." : $"Opens a trade with {target} and puts the gil in. You press Trade.") +
+                             (already > 0 ? $"\n{Venue.Gil(already)} already paid tonight." : "") +
+                             (Venue.OnClock(r, now) ? "\nStill on the clock, so more may be owed later." : ""));
+        }
     }
 
     private static string ReviewText(ClockReview v)

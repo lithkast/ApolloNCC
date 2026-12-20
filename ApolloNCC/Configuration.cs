@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using ApolloNCC.Api;
+using ApolloNCC.Services;
 using Dalamud.Configuration;
 
 namespace ApolloNCC;
@@ -26,6 +28,9 @@ public sealed class Configuration : IPluginConfiguration
 
     /// <summary>Lets the Apollo phone app, signed in to this same login, control Apollo Music and Fit Swap here.</summary>
     public bool PhoneRemote { get; set; }
+
+    /// <summary>Wages traded from this PC tonight. Last night's are dropped as new ones are added.</summary>
+    public List<WagePayment> WagePayments { get; set; } = [];
 
     /// <summary>What greeter mode tells each arrival. {name} becomes their first name.</summary>
     public string GreeterMessage { get; set; } = DefaultGreeterMessage;

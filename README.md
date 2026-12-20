@@ -30,7 +30,7 @@ two alert switches.
 
 | Tab | Who sees it | What it does |
 | --- | --- | --- |
-| HR | Every staff login | Clock in / out and PF clock in / out (party finder, shouts or both), with tonight's hours and pay worked out as the site does: shift pay, promotion pay, booking fees, reception bonus, bar buyout share. Your bookings with time left. Managers and assistant managers also see their department; owners and co-owners see everyone, can clock anyone in and out (shift, party finders and shouts), and get Hermes' "to review" list and the collab-night switch. |
+| HR | Every staff login | Clock in / out and PF clock in / out (party finder, shouts or both), with tonight's hours and pay worked out as the site does: shift pay, promotion pay, booking fees, reception bonus, bar buyout share. Your bookings with time left. Managers and assistant managers also see their department; owners and co-owners see everyone, can clock anyone in and out (shift, party finders and shouts), and get Hermes' "to review" list and the collab-night switch. **Pay** beside a name trades your target what that person is still owed tonight: the plugin asks for the trade and puts the gil in, you press Trade. Over 1,000,000 gil it asks again for each further trade. |
 | Reception | Logins that can edit Reception on the site | Add a booking (patron can be filled from your target), see the total and the reception bonus, put yourself down as tonight's receptionist, send a staff member a "time's up" tell. Edit a booking (extend the hours, change guests, VIP or room) or remove it. |
 | Security | Everyone (Blacklist); bouncers, their managers, owners (the rest) | Blacklist search, current bookings, patron warnings (logins that can edit the Blacklist on the site can also remove one), alerts when a blacklisted player is nearby. |
 | Bar | Every staff login | The menu by section: pick a drink to see its picture, price, in-game item, description and preparation macro. "Say it" announces the drink in /say; "Make it" plays the preparation macro in chat. Bar managers and owners record a bar buyout (it quotes what to collect and how the bartenders split it) and can remove one. |
@@ -59,7 +59,7 @@ Until then the plugin says so where it matters instead of failing silently.
 
 ## Phone remote
 
-The Apollo Android app can control Apollo Music and Fit Swap through ApolloNCC. Switch it on in **Settings > Phone
+The Apollo Android app can control Apollo Music and Fit Swap through ApolloNCC, and owners can start a pay trade from it. Switch it on in **Settings > Phone
 remote** (it is off until you do), and sign in to the app with the same staff login. The phone can press play, stop,
 volume, mute, quality and the six outfit buttons, and nothing else: it can't type in chat or run a command. It needs the
 `remoteCommands`, `remoteState` and `remoteArt` rules in the web app, and Apollo Music 1.1.0 and Fit Swap 1.1.0.

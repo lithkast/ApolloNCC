@@ -11,13 +11,16 @@ namespace ApolloNCC.Remote;
 /// <summary>What the game side looks like right now. Music and Fitswap are null when that plugin isn't loaded.</summary>
 public sealed record RemoteSnapshot(string Character, Dictionary<string, object?>? Music, Dictionary<string, object?>? Fitswap);
 
+/// <summary>What came of one press. The message may be empty when it worked.</summary>
+public readonly record struct RemoteReply(bool Ok, string Message);
+
 /// <summary>The game side of the link. Kept apart so the link can be tested without the game.</summary>
 public interface IRemoteHost
 {
     Task<RemoteSnapshot> SnapshotAsync();
 
-    /// <summary>Runs one command. Returns an empty string when it worked, otherwise why it didn't.</summary>
-    Task<string> DoAsync(string target, string action, string value);
+    /// <summary>Runs one command and says what came of it.</summary>
+    Task<RemoteReply> DoAsync(string target, string action, string value);
 
     /// <summary>A button's picture, made small, as a data: address. Null when it can't be read.</summary>
     Task<string?> PictureAsync(string art);
@@ -170,7 +173,7 @@ public sealed class RemoteLink(Func<FirebaseClient> client, IRemoteHost host, Re
             {
                 // Once claimed they are all answered, even if the remote is being switched off.
                 if (c.At is not { } at || now - at > CommandLife)
-                    this.Record(c.Id, "That press took too long to reach your PC, so it was skipped.", now);
+                    this.Record(c.Id, new RemoteReply(false, "That press took too long to reach your PC, so it was skipped."), now);
                 else
                     this.Record(c.Id, await this.DoAsync(c).ConfigureAwait(false), now);
             }
@@ -183,12 +186,12 @@ public sealed class RemoteLink(Func<FirebaseClient> client, IRemoteHost host, Re
         return this.timing.Watched;
     }
 
-    private async Task<string> DoAsync(Command c)
+    private async Task<RemoteReply> DoAsync(Command c)
     {
-        // Only these two targets exist. In particular nothing here can type in chat or run a slash command of the
-        // phone's choosing.
-        if (c.Target is not ("music" or "fitswap"))
-            return "This version of ApolloNCC can't do that. Update the plugin.";
+        // Only these targets exist. In particular nothing here can type in chat or run a slash command of the phone's
+        // choosing, and the phone can't say how much gil to pay: the PC works that out itself.
+        if (c.Target is not ("music" or "fitswap") && (c.Target, c.Action) != ("wages", "pay"))
+            return new RemoteReply(false, "This version of ApolloNCC can't do that. Update the plugin.");
         try
         {
             return await host.DoAsync(c.Target, c.Action, c.Value).ConfigureAwait(false);
@@ -196,15 +199,15 @@ public sealed class RemoteLink(Func<FirebaseClient> client, IRemoteHost host, Re
         catch (Exception e)
         {
             host.Warn(e, $"Phone remote: {c.Target} {c.Action}");
-            return "The game could not do that.";
+            return new RemoteReply(false, "The game could not do that.");
         }
     }
 
-    private void Record(string id, string error, DateTimeOffset now)
+    private void Record(string id, RemoteReply reply, DateTimeOffset now)
     {
         this.results.Add((id, new Dictionary<string, object?>
         {
-            ["ok"] = error.Length == 0, ["message"] = error, ["at"] = (double)now.ToUnixTimeMilliseconds(),
+            ["ok"] = reply.Ok, ["message"] = reply.Message, ["at"] = (double)now.ToUnixTimeMilliseconds(),
         }));
         if (this.results.Count > KeepResults)
             this.results.RemoveRange(0, this.results.Count - KeepResults);

@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using ApolloNCC.Services;
 using Dalamud.Interface.Textures;
 using Dalamud.Plugin.Ipc;
 using Dalamud.Plugin.Ipc.Exceptions;
 
 namespace ApolloNCC.Remote;
 
-/// <summary>Reaches Apollo Music and Fit Swap through Dalamud's IPC, copes with either being missing.</summary>
-public sealed class GameHost : IRemoteHost
+/// <summary>Reaches Apollo Music and Fit Swap through Dalamud's IPC, copes with either being missing. Wages are ApolloNCC's own.</summary>
+public sealed class GameHost(Wages wages) : IRemoteHost
 {
     private const int PictureSize = 160;
 
@@ -29,18 +30,22 @@ public sealed class GameHost : IRemoteHost
         return new RemoteSnapshot(character, Read(this.musicState), Read(this.fitState));
     });
 
-    public Task<string> DoAsync(string target, string action, string value) => Plugin.Framework.RunOnFrameworkThread(() =>
+    public Task<RemoteReply> DoAsync(string target, string action, string value) =>
+        target == "wages" ? wages.PayAsync(value) : Plugin.Framework.RunOnFrameworkThread(() => this.PassOn(target, action, value));
+
+    private RemoteReply PassOn(string target, string action, string value)
     {
         var (gate, name) = target == "music" ? (this.musicDo, "Apollo Music") : (this.fitDo, "Fit Swap");
         try
         {
-            return gate.InvokeFunc(action, value) ?? "";
+            var problem = gate.InvokeFunc(action, value) ?? "";
+            return new RemoteReply(problem.Length == 0, problem);
         }
         catch (IpcNotReadyError)
         {
-            return $"{name} isn't running in the game, or needs an update.";
+            return new RemoteReply(false, $"{name} isn't running in the game, or needs an update.");
         }
-    });
+    }
 
     public async Task<string?> PictureAsync(string art)
     {

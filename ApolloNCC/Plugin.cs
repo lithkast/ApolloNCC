@@ -22,6 +22,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly MacroRunner macros = new();
     private readonly Greeter greeter;
     private readonly RemoteLink remote;
+    private readonly Wages wages;
 
     public Plugin()
     {
@@ -29,10 +30,11 @@ public sealed class Plugin : IDalamudPlugin
         this.state = new ApolloState(this.config);
         this.alerts = new Alerts(this.config, this.state);
         this.greeter = new Greeter(this.config, this.state, this.alerts);
-        this.remote = new RemoteLink(() => this.state.Client, new GameHost());
+        this.wages = new Wages(this.config, this.state);
+        this.remote = new RemoteLink(() => this.state.Client, new GameHost(this.wages));
         if (this.config.PhoneRemote)
             this.remote.Start();
-        this.mainWindow = new MainWindow(this.config, this.state, this.alerts, this.macros, this.greeter, this.remote);
+        this.mainWindow = new MainWindow(this.config, this.state, this.alerts, this.macros, this.greeter, this.remote, this.wages);
         this.windows.AddWindow(this.mainWindow);
 
         CommandManager.AddHandler(Command, new CommandInfo(this.OnCommand)
@@ -89,6 +91,7 @@ public sealed class Plugin : IDalamudPlugin
         this.alerts.Tick(now);
         this.macros.Tick(now);
         this.greeter.Tick(now);
+        this.wages.Tick(now);
     }
 
     private void OnCommand(string command, string args)

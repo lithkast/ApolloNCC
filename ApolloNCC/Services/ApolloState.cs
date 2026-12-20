@@ -85,6 +85,9 @@ public sealed partial class ApolloState : IDisposable
 
     public bool Busy => this.busy > 0;
 
+    /// <summary>The signed-in connection, for the phone remote to share.</summary>
+    internal FirebaseClient Client => this.client;
+
     public bool IsSignedIn => this.client.Session != null;
 
     public string Email => this.client.Session?.Email ?? "";

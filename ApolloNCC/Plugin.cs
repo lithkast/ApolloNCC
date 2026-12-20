@@ -1,4 +1,5 @@
 using System;
+using ApolloNCC.Remote;
 using ApolloNCC.Services;
 using ApolloNCC.Windows;
 using Dalamud.Game.Command;
@@ -20,6 +21,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly MainWindow mainWindow;
     private readonly MacroRunner macros = new();
     private readonly Greeter greeter;
+    private readonly RemoteLink remote;
 
     public Plugin()
     {
@@ -27,7 +29,10 @@ public sealed class Plugin : IDalamudPlugin
         this.state = new ApolloState(this.config);
         this.alerts = new Alerts(this.config, this.state);
         this.greeter = new Greeter(this.config, this.state, this.alerts);
-        this.mainWindow = new MainWindow(this.config, this.state, this.alerts, this.macros, this.greeter);
+        this.remote = new RemoteLink(() => this.state.Client, new GameHost());
+        if (this.config.PhoneRemote)
+            this.remote.Start();
+        this.mainWindow = new MainWindow(this.config, this.state, this.alerts, this.macros, this.greeter, this.remote);
         this.windows.AddWindow(this.mainWindow);
 
         CommandManager.AddHandler(Command, new CommandInfo(this.OnCommand)
@@ -51,6 +56,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IChatGui ChatGui { get; private set; } = null!;
     [PluginService] internal static IToastGui ToastGui { get; private set; } = null!;
     [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
+    [PluginService] internal static ITextureReadbackProvider TextureReadback { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
     public void Dispose()
@@ -62,6 +68,7 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(Command);
         this.windows.RemoveAllWindows();
         this.mainWindow.Dispose();
+        this.remote.Dispose();
         this.state.Dispose();
     }
 

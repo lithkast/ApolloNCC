@@ -24,6 +24,9 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool BookingTimeUpAlerts { get; set; } = true;
 
+    /// <summary>Lets the Apollo phone app, signed in to this same login, control Apollo Music and Fit Swap here.</summary>
+    public bool PhoneRemote { get; set; }
+
     /// <summary>What greeter mode tells each arrival. {name} becomes their first name.</summary>
     public string GreeterMessage { get; set; } = DefaultGreeterMessage;
 

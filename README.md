@@ -57,6 +57,15 @@ Apollo Music's `night/music` rule is on that branch too.
 
 Until then the plugin says so where it matters instead of failing silently.
 
+## Phone remote
+
+The Apollo Android app can control Apollo Music and Fit Swap through ApolloNCC. Switch it on in **Settings > Phone
+remote** (it is off until you do), and sign in to the app with the same staff login. The phone can press play, stop,
+volume, mute, quality and the six outfit buttons, and nothing else: it can't type in chat or run a command. It needs the
+`remoteCommands`, `remoteState` and `remoteArt` rules in the web app, and Apollo Music 1.1.0 and Fit Swap 1.1.0.
+
+`Tests/RemoteLink.Tests/run.mjs` tests it against a local Firebase emulator.
+
 ## Alts
 
 The sign-in is saved per game install, not per character, so every alt uses the same staff

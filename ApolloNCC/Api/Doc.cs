@@ -22,6 +22,9 @@ public sealed class Doc
 
     public Dictionary<string, object?> Fields { get; }
 
+    /// <summary>The version of the document this is, as Firestore gave it. Empty for one made here.</summary>
+    public string UpdateTime { get; private init; } = "";
+
     public string Str(string key) => this.Fields.GetValueOrDefault(key) as string ?? "";
 
     public double? Num(string key) => this.Fields.GetValueOrDefault(key) is double d && !double.IsNaN(d) ? d : null;
@@ -38,7 +41,10 @@ public sealed class Doc
     {
         var name = document.GetProperty("name").GetString() ?? "";
         var fields = document.TryGetProperty("fields", out var f) ? DecodeMap(f) : [];
-        return new Doc(name[(name.LastIndexOf('/') + 1)..], fields);
+        return new Doc(name[(name.LastIndexOf('/') + 1)..], fields)
+        {
+            UpdateTime = document.TryGetProperty("updateTime", out var u) ? u.GetString() ?? "" : "",
+        };
     }
 
     public static JsonObject ToRestFields(IReadOnlyDictionary<string, object?> fields)

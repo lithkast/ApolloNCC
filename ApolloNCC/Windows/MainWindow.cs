@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using ApolloNCC.Remote;
 using ApolloNCC.Services;
 using ApolloNCC.Windows.Tabs;
 using Dalamud.Bindings.ImGui;
@@ -20,14 +21,14 @@ public sealed class MainWindow : Window
 
     private bool jumpToSettings;
 
-    public MainWindow(Configuration config, ApolloState state, Alerts alerts, MacroRunner macros, Greeter greeter)
+    public MainWindow(Configuration config, ApolloState state, Alerts alerts, MacroRunner macros, Greeter greeter, RemoteLink remote)
         : base("Apollo Night Club & Casino###ApolloNCC")
     {
         this.state = state;
         this.hr = new HrTab(state);
         this.reception = new ReceptionTab(state);
         this.security = new SecurityTab(state, alerts);
-        this.settings = new SettingsTab(config, state, greeter);
+        this.settings = new SettingsTab(config, state, greeter, remote);
         this.bar = new BarTab(state, macros);
         this.casino = new CasinoTab(state);
         this.raffle = new RaffleTab(state, macros);

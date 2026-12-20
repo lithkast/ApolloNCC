@@ -52,6 +52,7 @@ public sealed class FirebaseClient : IDisposable
     private readonly string documentsUrl;
     private readonly string functionsUrl;
 
+    private TimeSpan serverOffset;
     private string? idToken;
     private DateTimeOffset idTokenExpires;
 
@@ -67,6 +68,9 @@ public sealed class FirebaseClient : IDisposable
     }
 
     public Session? Session { get; private set; }
+
+    /// <summary>The time by the web app's clock, so a PC whose clock is off still agrees with everyone else.</summary>
+    public DateTimeOffset ServerNow => DateTimeOffset.UtcNow + this.serverOffset;
 
     public void Dispose()
     {
@@ -231,6 +235,38 @@ public sealed class FirebaseClient : IDisposable
         return this.WriteAsync(HttpMethod.Patch, url, new Dictionary<string, object?> { [map] = inner }, ct);
     }
 
+    /// <summary>
+    /// Removes entries of a map field, but only if the document is still the version that was read. False when someone
+    /// else changed it first, in which case nothing was removed.
+    /// </summary>
+    public async Task<bool> ClaimMapEntriesAsync(string path, string map, IEnumerable<string> keys, string updateTime, CancellationToken ct)
+    {
+        var paths = new JsonArray();
+        foreach (var key in keys)
+            paths.Add($"{map}.`{key.Replace("\\", "\\\\").Replace("`", "\\`")}`");
+
+        // a commit, rather than a patch, because it carries the version to check in the request's body
+        var body = new JsonObject
+        {
+            ["writes"] = new JsonArray(new JsonObject
+            {
+                ["update"] = new JsonObject
+                {
+                    ["name"] = $"projects/{ProjectId}/databases/(default)/documents/{path}", ["fields"] = new JsonObject(),
+                },
+                ["updateMask"] = new JsonObject { ["fieldPaths"] = paths },
+                ["currentDocument"] = new JsonObject { ["updateTime"] = updateTime },
+            }),
+        };
+        using var response = await this.AuthedAsync(() => Json(HttpMethod.Post, $"{this.documentsUrl}:commit", body), ct).ConfigureAwait(false);
+        using var doc = await ReadAsync(response, ct).ConfigureAwait(false);
+        if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.PreconditionFailed or HttpStatusCode.NotFound ||
+            (response.StatusCode == HttpStatusCode.BadRequest && ErrorStatus(doc) == "FAILED_PRECONDITION"))
+            return false;
+        EnsureOk(response, doc);
+        return true;
+    }
+
     public async Task DeleteAsync(string path, CancellationToken ct)
     {
         using var response = await this.AuthedAsync(() => new HttpRequestMessage(HttpMethod.Delete, $"{this.documentsUrl}/{path}"), ct).ConfigureAwait(false);
@@ -321,7 +357,10 @@ public sealed class FirebaseClient : IDisposable
         try
         {
             using var request = make();
-            return await this.http.SendAsync(request, ct).ConfigureAwait(false);
+            var response = await this.http.SendAsync(request, ct).ConfigureAwait(false);
+            if (response.Headers.Date is { } date)
+                this.serverOffset = date - DateTimeOffset.UtcNow;
+            return response;
         }
         catch (HttpRequestException)
         {
@@ -346,13 +385,17 @@ public sealed class FirebaseClient : IDisposable
         }
     }
 
-    private static string ErrorCode(JsonDocument doc)
+    private static string ErrorCode(JsonDocument doc) => ErrorField(doc, "message");
+
+    private static string ErrorStatus(JsonDocument doc) => ErrorField(doc, "status");
+
+    private static string ErrorField(JsonDocument doc, string field)
     {
         var root = doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() > 0
             ? doc.RootElement[0]
             : doc.RootElement;
         return root.ValueKind == JsonValueKind.Object && root.TryGetProperty("error", out var e) &&
-               e.ValueKind == JsonValueKind.Object && e.TryGetProperty("message", out var m)
+               e.ValueKind == JsonValueKind.Object && e.TryGetProperty(field, out var m)
             ? m.GetString() ?? ""
             : "";
     }

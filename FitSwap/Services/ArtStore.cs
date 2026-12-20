@@ -37,6 +37,15 @@ public static class ArtStore
         }
     }
 
+    /// <summary>Where a button's picture is on disk, or empty when there is none.</summary>
+    public static string PathOf(string name)
+    {
+        if (name.Length == 0)
+            return "";
+        var path = Path.Combine(Folder, Path.GetFileName(name));
+        return File.Exists(path) ? path : "";
+    }
+
     /// <summary>The picture, once it has loaded. Null while it loads, when there is none, or if it is not a picture.</summary>
     public static IDalamudTextureWrap? Get(string name)
     {

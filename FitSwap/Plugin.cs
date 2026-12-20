@@ -22,6 +22,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly DeckWindow deck;
     private readonly SettingsWindow settings;
     private readonly Wardrobe wardrobe;
+    private readonly RemoteIpc remote;
     private readonly FileDialogManager fileDialog = new();
 
     public Plugin()
@@ -31,6 +32,7 @@ public sealed class Plugin : IDalamudPlugin
 
         var glamourer = new GlamourerLink();
         this.wardrobe = new Wardrobe(this.config, glamourer);
+        this.remote = new RemoteIpc(this.config, this.wardrobe);
         this.settings = new SettingsWindow(this.config, glamourer, this.fileDialog);
         this.deck = new DeckWindow(this.config, this.wardrobe, glamourer, this.settings);
         this.windows.AddWindow(this.deck);
@@ -56,6 +58,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        this.remote.Dispose();
         PluginInterface.UiBuilder.Draw -= this.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= this.ToggleDeck;
         PluginInterface.UiBuilder.OpenConfigUi -= this.OpenSettings;

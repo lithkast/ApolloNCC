@@ -16,6 +16,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly Configuration config;
     private readonly MusicState state;
     private readonly MusicWindow window;
+    private readonly RemoteIpc remote;
 
     public Plugin()
     {
@@ -23,6 +24,7 @@ public sealed class Plugin : IDalamudPlugin
         this.state = new MusicState(this.config);
         this.window = new MusicWindow(this.config, this.state);
         this.windows.AddWindow(this.window);
+        this.remote = new RemoteIpc(this.config, this.state);
 
         CommandManager.AddHandler(Command, new CommandInfo(this.OnCommand)
         {
@@ -45,6 +47,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        this.remote.Dispose();
         Framework.Update -= this.OnUpdate;
         PluginInterface.UiBuilder.Draw -= this.windows.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= this.window.ShowListen;

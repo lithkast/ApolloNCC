@@ -1,10 +1,11 @@
 using System;
+using ApolloNCC.Remote;
 using ApolloNCC.Services;
 using Dalamud.Bindings.ImGui;
 
 namespace ApolloNCC.Windows.Tabs;
 
-public sealed class SettingsTab(Configuration config, ApolloState state, Greeter greeter)
+public sealed class SettingsTab(Configuration config, ApolloState state, Greeter greeter, RemoteLink remote)
 {
     private string email = config.Email;
     private string password = "";
@@ -12,6 +13,7 @@ public sealed class SettingsTab(Configuration config, ApolloState state, Greeter
     public void Draw()
     {
         this.DrawAccount();
+        this.DrawPhone();
         this.DrawDiscord();
         this.DrawGreeter();
         this.DrawAlerts();
@@ -56,6 +58,38 @@ public sealed class SettingsTab(Configuration config, ApolloState state, Greeter
         Theme.Wrapped(Theme.TextMuted,
             "The sign-in is kept for this PC, not for one character, so every alt you play uses your staff login: " +
             "clocking in on an alt clocks in you. Your password is never saved.");
+    }
+
+    /// <summary>The Apollo phone app's remote for Apollo Music and Fit Swap.</summary>
+    private void DrawPhone()
+    {
+        Theme.Section("Phone remote");
+        var on = config.PhoneRemote;
+        if (ImGui.Checkbox("Let my phone control Apollo Music and Fit Swap on this PC", ref on))
+        {
+            config.PhoneRemote = on;
+            config.Save();
+            if (on)
+                remote.Start();
+            else
+                remote.Stop();
+        }
+
+        if (remote.IsOn)
+        {
+            if (remote.Problem is { } problem)
+                Theme.Wrapped(Theme.Warn, problem);
+            else if (!state.IsSignedIn)
+                Theme.Muted("Sign in above first.");
+            else if (remote.PhoneConnected)
+                ImGui.TextColored(Theme.Good, "Your phone is connected.");
+            else
+                Theme.Muted("Ready. Open the Apollo app on your phone, signed in to this same login.");
+        }
+
+        Theme.Wrapped(Theme.TextMuted,
+            "Only a phone signed in to your own staff login can reach this PC, and only for the music and outfit buttons. " +
+            "It can't type in chat.");
     }
 
     private void DrawDiscord()
